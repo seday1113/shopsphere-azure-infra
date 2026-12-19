@@ -26,3 +26,16 @@ variable "location" {
   type        = string
   default     = "eastus"
 }
+
+variable "management_ssh_cidr" {
+  description = "Trusted management IPv4 CIDR allowed for SSH access"
+  type        = string
+
+  validation {
+    condition = (
+      can(cidrnetmask(var.management_ssh_cidr)) &&
+      endswith(var.management_ssh_cidr, "/32")
+    )
+    error_message = "Management SSH CIDR must be a valid IPv4 /32 address."
+  }
+}

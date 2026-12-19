@@ -36,3 +36,43 @@ module "nsg" {
 
   tags = local.common_tags
 }
+
+module "acr" {
+  source = "./modules/acr"
+
+  name                = "acrshopsphereshared2612"
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+
+  sku           = "Basic"
+  admin_enabled = false
+
+  tags = local.common_tags
+}
+
+module "managed_identity" {
+  source = "./modules/managed-identity"
+
+  name                = "id-${local.name_prefix}"
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+
+  tags = local.common_tags
+}
+
+data "azurerm_client_config" "current" {}
+
+module "key_vault" {
+  source = "./modules/key-vault"
+
+  name                = "kv-shopsphere-shared2612"
+  resource_group_name = module.resource_group.name
+  location            = module.resource_group.location
+  tenant_id           = data.azurerm_client_config.current.tenant_id
+
+  sku_name                   = "standard"
+  soft_delete_retention_days = 7
+  purge_protection_enabled   = false
+
+  tags = local.common_tags
+}
