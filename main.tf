@@ -37,18 +37,6 @@ module "nsg" {
   tags = local.common_tags
 }
 
-module "acr" {
-  source = "./modules/acr"
-
-  name                = "acrshopsphereshared2612"
-  resource_group_name = module.resource_group.name
-  location            = module.resource_group.location
-
-  sku           = "Basic"
-  admin_enabled = false
-
-  tags = local.common_tags
-}
 
 module "managed_identity" {
   source = "./modules/managed-identity"
