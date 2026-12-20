@@ -1,0 +1,65 @@
+name: ShopSphere Infrastructure Security
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  active-infrastructure-scan:
+    name: Active Infrastructure Security Gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Terraform repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Install Checkov
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/checkov-venv"
+          "$RUNNER_TEMP/checkov-venv/bin/pip" install checkov==3.4.15
+          "$RUNNER_TEMP/checkov-venv/bin/checkov" --version
+
+      - name: Scan active Terraform infrastructure
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checkov-venv/bin/checkov" \
+            --directory . \
+            --framework terraform \
+            --skip-path 'reference-modules/.*' \
+            --compact
+
+  reference-modules-audit:
+    name: Reference Modules Security Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Terraform repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+
+      - name: Install Checkov
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/checkov-venv"
+          "$RUNNER_TEMP/checkov-venv/bin/pip" install checkov==3.4.15
+          "$RUNNER_TEMP/checkov-venv/bin/checkov" --version
+
+      - name: Audit inactive ACR and AKS modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/checkov-venv/bin/checkov" \
+            --directory reference-modules \
+            --framework terraform \
+            --compact
