@@ -74,3 +74,9 @@ variable "qa_runner_access_cidr" {
     error_message = "QA runner access CIDR must be a valid IPv4 /32 address."
   }
 }
+
+variable "enable_qa_runner_ssh" {
+  description = "Enable restricted SSH access for QA release verification"
+  type        = bool
+  default     = false
+}

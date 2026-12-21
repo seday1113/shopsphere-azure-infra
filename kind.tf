@@ -73,6 +73,18 @@ module "kind_nsg" {
         destination_address_prefix = "*"
       }
     } : {},
+    var.enable_qa_runner_ssh && var.qa_runner_access_cidr != null ? {
+      "Allow-SSH-QA-Runner" = {
+        priority                   = 1010
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "22"
+        source_address_prefix      = var.qa_runner_access_cidr
+        destination_address_prefix = "*"
+      }
+    } : {},
     var.qa_runner_access_cidr != null ? {
       "Allow-HTTPS-QA-Runner" = {
         priority                   = 1210
