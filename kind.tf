@@ -37,7 +37,7 @@ module "kind_nsg" {
   location            = module.kind_resource_group.location
   subnet_id           = module.kind_networking.subnet_ids["snet-kind"]
 
-  security_rules = {
+  security_rules = merge({
     "Allow-SSH-Management" = {
       priority                   = 1000
       direction                  = "Inbound"
@@ -48,7 +48,32 @@ module "kind_nsg" {
       source_address_prefix      = var.management_ssh_cidr
       destination_address_prefix = "*"
     }
-  }
+    },
+    var.enable_http_ingress ? {
+      "Allow-HTTP-Ingress" = {
+        priority                   = 1100
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "80"
+        source_address_prefix      = "Internet"
+        destination_address_prefix = "*"
+      }
+    } : {},
+    var.application_access_cidr != null ? {
+      "Allow-HTTPS-Ingress" = {
+        priority                   = 1200
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "443"
+        source_address_prefix      = var.application_access_cidr
+        destination_address_prefix = "*"
+      }
+    } : {}
+  )
 
   tags = merge(local.common_tags, {
     Role = "Kind-Kubernetes"

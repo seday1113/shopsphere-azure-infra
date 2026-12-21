@@ -39,3 +39,23 @@ variable "management_ssh_cidr" {
     error_message = "Management SSH CIDR must be a valid IPv4 /32 address."
   }
 }
+
+variable "application_access_cidr" {
+  description = "Trusted client IPv4 CIDR allowed for ShopSphere HTTPS access"
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.application_access_cidr == null ? true : (
+      can(cidrnetmask(var.application_access_cidr)) &&
+      endswith(var.application_access_cidr, "/32")
+    )
+    error_message = "Application access CIDR must be a valid IPv4 /32 address."
+  }
+}
+
+variable "enable_http_ingress" {
+  description = "Enable public HTTP ingress for ACME certificate validation"
+  type        = bool
+  default     = false
+}
