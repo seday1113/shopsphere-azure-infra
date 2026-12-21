@@ -59,3 +59,18 @@ variable "enable_http_ingress" {
   type        = bool
   default     = false
 }
+
+
+variable "qa_runner_access_cidr" {
+  description = "Trusted runner IPv4 CIDR allowed for QA HTTPS validation"
+  type        = string
+  default     = null
+
+  validation {
+    condition = var.qa_runner_access_cidr == null ? true : (
+      can(cidrnetmask(var.qa_runner_access_cidr)) &&
+      endswith(var.qa_runner_access_cidr, "/32")
+    )
+    error_message = "QA runner access CIDR must be a valid IPv4 /32 address."
+  }
+}

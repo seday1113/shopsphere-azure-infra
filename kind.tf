@@ -72,6 +72,18 @@ module "kind_nsg" {
         source_address_prefix      = var.application_access_cidr
         destination_address_prefix = "*"
       }
+    } : {},
+    var.qa_runner_access_cidr != null ? {
+      "Allow-HTTPS-QA-Runner" = {
+        priority                   = 1210
+        direction                  = "Inbound"
+        access                     = "Allow"
+        protocol                   = "Tcp"
+        source_port_range          = "*"
+        destination_port_range     = "443"
+        source_address_prefix      = var.qa_runner_access_cidr
+        destination_address_prefix = "*"
+      }
     } : {}
   )
 
